@@ -438,6 +438,12 @@ still roughly hold. The risk-free rate is the latest 13-week Treasury bill yield
 to expiry is calendar days divided by 365, assuming expiry at 16:00 in the machine's local time
 zone. 
 
+**Note on the saved snapshot.** The figure above and the files in data/ come from two separate 
+downloads on 2026-11-17. The figure was produced at 17:22 (spot 351.96, 18 points, strikes 285 to 390). 
+The snapshot saved by make_snapshot.py was retrieved at 20:40 (spot 350.71, 19 points, strikes 295 to 385). 
+Yahoo quotes are delayed and the volume filter depends on the time of download (Section 8), so the set of 
+strikes that pass the filters differs between runs. All numbers quoted in this README refer to the figure.
+
 ---
 
 ## 5. Usage 
