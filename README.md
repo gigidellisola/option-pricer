@@ -407,7 +407,7 @@ orders of magnitude more run time. Extra steps are needed only for path-dependen
 ![AAPL implied volatility smile](images/market_smile.png)
 
 *The curve is stitched from out-of-the-money puts (left of spot) and out-of-the-money calls* 
-*(right of spot). Implied volatility falls from about 27% at strike 285 to about 21% at strike*
+*(right of spot). Implied volatility falls from about 37% at strike 285 to about 21% at strike*
 *390. A flat line would be the Black-Scholes prediction for constant volatility, so the*
 *downward-sloping skew shows that the constant-volatility assumption does not hold for this*
 *market.*
