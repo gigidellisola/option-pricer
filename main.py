@@ -148,8 +148,8 @@ def run_convergence(args):
     S, K, T, r, sigma, option_type, seed, steps = args.spot, args.strike, args.maturity, args.rate, args.sigma, args.option_type, args.seed, args.steps
     n_steps = pick_steps(steps, 1)
     rng = generator(seed)
-    trial_range = [100, 500, 1000, 5000, 10000, 100000]
-    trial_range_str = ["100", "500", "1,000", "5,000", "10,000", "100,000"]
+    trial_range = [100, 500, 1000, 5000, 10000, 100000, 200000, 500000]
+    trial_range_str = ["100", "500", "1,000", "5,000", "10,000", "100,000", "200,000", "500,000"]
     scaled_errors = []
     monte_carlo_prices, standard_errors = trial_list(trial_range, S, K, T, r, sigma, option_type, n_steps, rng=rng)
     black_scholes_price, _, _ = black_scholes(S, K, T, r, sigma, option_type)
@@ -268,7 +268,7 @@ def run_exotics(args):
     vanilla_price, vanilla_se = european_payoff_calculator(path, K, r, T, option_type)
     asian_price = asian_payoff_calculator(path, K, r, T, option_type)
     knock_in_price = knock_in_payoff(path, barrier, K, r, T, option_type)
-    knock_out_price = knock_out_payoff(path, barrier, K, r, T, option_type)
+    knock_out_price, p_hat, barrier_se = knock_out_payoff(path, barrier, K, r, T, option_type)
     gap = (knock_in_price + knock_out_price) - vanilla_price
     reference_price, _, _ = black_scholes(S, K, T, r, sigma, option_type)
     gap_in_se = abs(vanilla_price - reference_price) / vanilla_se
@@ -283,9 +283,9 @@ def run_exotics(args):
     barrier_grid = np.linspace(S / 2, S - 1, 10)
     barrier_sensitivity = []
     for bar in barrier_grid:
-        knock_out_p = knock_out_payoff(path, bar, K, r, T, option_type)
+        knock_out_p, _, _ = knock_out_payoff(path, bar, K, r, T, option_type)
         barrier_sensitivity.append(knock_out_p)
-    return {"vanilla_price": vanilla_price, "vanilla_se": vanilla_se, "asian_price": asian_price, "knock_in_price": knock_in_price, "knock_out_price": knock_out_price, "parity_check_barrier": parity_check_barrier, "gap": gap, "asian_below_vanilla": asian_below_vanilla, "barrier_sensitivity": barrier_sensitivity, "barrier_grid": barrier_grid.tolist(), "barrier": barrier, "path_sample": path_sample, "reference_price": reference_price, "gap_in_se": gap_in_se}
+    return {"p_hat": p_hat, "barrier_se": barrier_se, "vanilla_price": vanilla_price, "vanilla_se": vanilla_se, "asian_price": asian_price, "knock_in_price": knock_in_price, "knock_out_price": knock_out_price, "parity_check_barrier": parity_check_barrier, "gap": gap, "asian_below_vanilla": asian_below_vanilla, "barrier_sensitivity": barrier_sensitivity, "barrier_grid": barrier_grid.tolist(), "barrier": barrier, "path_sample": path_sample, "reference_price": reference_price, "gap_in_se": gap_in_se}
 
 def run_market(args):
     """Build the implied volatility smile for the chosen ticker."""
@@ -425,7 +425,7 @@ def exotics_printer(section, args):
     print(f"  Black-Scholes reference: {section['reference_price']:.4f}, gap: {section['gap_in_se']:.2f} standard errors")
     print(f"  Vanilla (European)  {section['vanilla_price']:.4f}  (std error {section['vanilla_se']:.4f})")
     print(f"  Asian (arithmetic)  {section['asian_price']:.4f}")
-    print(f"  Knock-out           {section['knock_out_price']:.4f}")
+    print(f"  Knock-out           {section['knock_out_price']:.4f}  (touch probability {section['p_hat']:.4f})")
     print(f"  Knock-in            {section['knock_in_price']:.4f}")
     print()
     print("  Consistency checks")
@@ -690,7 +690,7 @@ def market_plotter(section, args):
     ax.set_ylabel("Implied volatility (%)")
     ax.legend()
     fig.suptitle(f"{section['ticker']} implied volatility smile, expiry {section['expiry']}")
-    ax.set_title(f"spot: {section['spot']:.2f} | days to expiry: {round(section['time'] * 365)} | {len(smile)} points run time | {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    ax.set_title(f"spot: {section['spot']:.2f} | days to expiry: {round(section['time'] * 365)} | {len(smile)} points | run time {datetime.now().strftime('%Y-%m-%d %H:%M')}")
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
     save_figure(fig, "market_smile", show)

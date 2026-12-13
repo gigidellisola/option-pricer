@@ -182,12 +182,14 @@ def knock_out_payoff(price_path, barrier, K, r, T, option_type):
     final_price = np.array(price_path[:, -1])
     payoff = payoff_by_type(option_type, K, final_price)
     # discrete monitoring misses crossings between steps.
-    touched = price_path.min(axis=1) <= barrier 
+    touched = price_path[:, 1:].min(axis=1) <= barrier 
+    p_hat = touched.mean()
+    touched_se = (p_hat * (1 - p_hat) / len(touched)) ** 0.5
     payoff[touched] = 0 
     average_payoff = np.sum(payoff) / len(payoff)
     discount_factor = np.exp(-r * T)
     discounted_value = float(average_payoff * discount_factor)
-    return float(discounted_value)
+    return float(discounted_value), float(p_hat), float(touched_se)
 
 def knock_in_payoff(price_path, barrier, K, r, T, option_type):
     """Price a down-and-in barrier option. 
