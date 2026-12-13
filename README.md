@@ -19,7 +19,7 @@ price. Each check prints a numerical verdict.
 3. [Implementation and design decisions](#3-implementation-and-design-decisions)
 4. [Results](#4-results)
 5. [Usage](#5-usage)
-6. [Testing and reproducability](#6-testing-and-reproducability)
+6. [Testing and reproducibility](#6-testing-and-reproducibility)
 7. [Assumptions](#7-assumptions)
 8. [Limitations](#8-limitations)
 9. [Possible extensions](#9-possible-extensions)
@@ -72,7 +72,7 @@ S_k = S_(k-1) * exp( (r - σ²/2) * Δt + σ * √Δt * Z_k )
 ```
 
 gives the correct joint distribution of the price at the grid dates, so there is no
-discretisation error. A European payoff needds only the final price, so one step (n = 1) is
+discretisation error. A European payoff needs only the final price, so one step (n = 1) is
 enough. Path-dependent payoffs need the whole path, so the exotics use n = 252 steps (daily 
 monitoring over one year).
 
@@ -121,7 +121,7 @@ Put-call parity implies that calls and puts share the same gamma and vega, which
 
 **Units.** Vega is per 1.00 change in sigma (divide by 100 for one-volatility-point move).
 Theta is per year (divide by 365 for a calendar day, since time decay also runs over 
-weeekends). At the default inputs, the call has vega/100 = 0.375 per volatility point and 
+weekends). At the default inputs, the call has vega/100 = 0.375 per volatility point and 
 theta/365 = -0.0176 per day. 
 
 ### 2.4 Greeks by finite differences 
@@ -172,7 +172,7 @@ roughly 0.0001 / vega, which is worse where vega is small.
 
 ### 2.6 Monte Carlo estimator 
 
-Simulate N independent paths and comput the discounted payoff Y_i = e^(-rT) * payoff_i for each:
+Simulate N independent paths and compute the discounted payoff Y_i = e^(-rT) * payoff_i for each:
 
 ```
 price estimate = (1/N) * (Y_1 + Y_2 + ... + Y_N)
@@ -190,12 +190,12 @@ payoff, and it does (Section 4.1).
 **Antithetic variates.** Each random draw Z is paired with its mirror -Z. with M = N/2 pairs:
 
 ```
-estiamte = (1/M) * sum over pairs of ( Y(Z) + Y(-Z) ) / 2
+estimate = (1/M) * sum over pairs of ( Y(Z) + Y(-Z) ) / 2
 variance of estimate = (variance of Y / N) * (1 + ρ)
 ρ = correlation between Y(Z) and Y(-Z)
 ```
 
-for a monotone payoff ρ is negative, so the variance falls. The standard error is computed
+For a monotone payoff ρ is negative, so the variance falls. The standard error is computed
 across the M pair averages, because the pairs are independent but the two members of the pair
 are not. At equal path count, this uses half as many random numbers as plain Monte Carlo.
 
@@ -205,7 +205,7 @@ value is exactly S_0, so its sampling error is known. Use it to correct the payo
 ```
 Y_adjusted = Y - β * ( X - S_0 )
 best β = Cov(X, Y) / Var(X)
-varaince of Y_adjusted = (1 - ρ²) * variance of Y   (ρ = correlation of X and Y)
+variance of Y_adjusted = (1 - ρ²) * variance of Y   (ρ = correlation of X and Y)
 ```
 
 The variance reduction factor is therefore 1 / (1 - ρ²). Here β is estimated from the same 
@@ -217,7 +217,7 @@ E[X] = S_0, which the exact exponential step does.
 Let S_1, ..., S_n be the simulated prices on the monitoring dates (the starting price S_0 is
 excluded).
 
-| Call option | Payoff | Quality | 
+| Call option | Payoff | Condition | 
 |---|---|---|
 | Asian (arithmetic) | max( A - K, 0 ) | A = (S_1 + ... + S_n) / n |
 | Down-and-out | max( S_n - K, 0 ) | if min(S_1..S_n) > H, else 0 | 
@@ -231,12 +231,12 @@ floating-point error and far below any real bug.
 2. **Asian below vanilla.** For a call with r ≥ 0 and no dividends, the Asian call is worth no
 more than the vanilla call. This follows from Jensen's inequality, which gives 
 max(A - K, 0) ≤ average of max(S_k - K, 0), together with the fact that the expected value of
-max(S_t - K, 0) does not decrease with t. The ordering is **not** guarenteed for puts. It holds
+max(S_t - K, 0) does not decrease with t. The ordering is **not** guaranteed for puts. It holds
 at the default inputs, but it is not a general law. 
 
 **Discrete monitoring bias.** The barrier is checked only on the simulation dates, so a path can
 cross it between dates unnoticed. The simulated knock-out is therefore slightly too high, and 
-the knock-in slightly too low, comparede with continuous monitoring. The Broadie-Glasserman-Kou
+the knock-in slightly too low, compared with continuous monitoring. The Broadie-Glasserman-Kou
 correction approximates a discretely monitored down barrier by a continuously monitored barrier at:
 
 ```
@@ -275,8 +275,8 @@ silently drop one path.
 **Units.** Vega is per 1.00 of sigma and theta is per year. Divide vega by 100 for
 per-volatility-point figure and theta by 365 for a per-calendar-day figure (Section 2.3).
 
-**Input validation.** The pricing functions reject non-positive S, K, T, and σ. The finite-
-difference Greeks need S > h_S, σ > h_σ, and T > h_T, because the bumped inputs 
+**Input validation.** The pricing functions reject non-positive S, K, T, and σ. The 
+finite-difference Greeks need S > h_S, σ > h_σ, and T > h_T, because the bumped inputs 
 (S - h_S, σ - h_σ, T - h_T) must remain valid. 
 
 ---
@@ -332,7 +332,7 @@ to a correlation of about -0.5 between a path and its mirror.
 *Black-Scholes value against the payoff at expiry (strike 100, one year to expiry). The gap is* 
 *the option's time value, widest near the strike. The put's value falls below its payoff at low*
 *spot prices, because a European put cannot be exercised early and the strike is received only*
-*at expiry. At S = 60, the put is worth about 35.1, below its intrinsitc value of 40.*
+*at expiry. At S = 60, the put is worth about 35.1, below its intrinsic value of 40.*
 
 ![Greeks vs. spot](images/greeks_panels.png)
 
@@ -394,16 +394,16 @@ The Asian call is below the vanilla call, as the Jensen argument in Section 2.8 
 knock-out price is flat at the vanilla value while the barrier is far below the spot price, 
 because few paths reach it, and it falls steeply as the barrier approaches the spot price. 
 
-**A note on the vanilla gap.** On this seed the simulatede vanilla price sits 2.26 standard 
+**A note on the vanilla gap.** On this seed the simulated vanilla price sits 2.26 standard 
 errors above the Black-Scholes price of 10.4506. The final price is sampled exactly, so the 
-estimator is unbiased, adn this is an ordinary draw (a two-sided probability of about 2.4%) 
+estimator is unbiased, and this is an ordinary draw (a two-sided probability of about 2.4%) 
 rather than a flaw. Other seeds give gaps of 0.5 to 1.8 standard errors (`--seed 1` to 
 `--seed 6`). The default seed is not changed to hide it. 
 
 ### 4.5 One step vs. 252 steps 
 
 For a European payoff, the final price is sampled exactly at any step count, so n = 1 and n = 252
-must agree. With 100,000 trials and seed 42, one stp gives 10.4205 (standard error 0.0468) and
+must agree. With 100,000 trials and seed 42, one step gives 10.4205 (standard error 0.0468) and
 252 steps gives 10.4829 (standard error 0.0469), against a Black-Scholes price of 10.4506. Both 
 agree within sampling error and have the same standard error, but 252 steps costs roughly two 
 orders of magnitude more run time. Extra steps are needed only for path-dependent payoffs. 
@@ -425,11 +425,11 @@ moments, and bid-ask noise in the midpoints. The cause has not been isolated her
 
 **Data pipeline and filters.** For each option the code computes a midpoint, (bid + ask) / 2, and
 solves for its implied volatility with the solver in Section 2.5. Yahoo's own implied-volatility
-filed was unreliable in places, so volatilities are recomputed. 
+field was unreliable in places, so volatilities are recomputed. 
 
 | Filter | Threshold | Reason | 
 |---|---|---|
-| Option side | calls with strike ≥ S, puts with strike < S | Out-of-the-money options are almost entirely time value, so their price is informative about volatility. In-the-money prices are mostly intrinsitc value and carry little volatility information. They are also more liquid and carry less early exercise value. |
+| Option side | calls with strike ≥ S, puts with strike < S | Out-of-the-money options are almost entirely time value, so their price is informative about volatility. In-the-money prices are mostly intrinsic value and carry little volatility information. They are also more liquid and carry less early exercise value. |
 | Strike range | abs(K - S) / S ≤ 25% | Far-away strikes rarely trade and their prices are noisy. |
 | Quotes | bid > 0 and ask > 0 | A zero bid means no buyer, so the midpoint is meaningless. |
 | Volume | more than 2 contracts today | Removes options that have not traded. |
@@ -487,7 +487,7 @@ python3 main.py <command> [options]   # python3 main.py <command> --help for det
 Examples: 
 
 ```bash 
-python3 main.py prices --option-type put --strike 105 ---trials 100000
+python3 main.py prices --option-type put --strike 105 --trials 100000
 python3 main.py exotics --barrier 85 --seed 7 
 python3 main.py market --ticker MSFT
 ```
@@ -512,7 +512,7 @@ variance reduction, and knock-in plus knock-out against vanilla.
 - Constant volatility σ and a constant, continuously compounded interest rate r 
 - Lognormally distributed prices
 - No dividends
-- Frictionless, argibtrage-free markets
+- Frictionless, arbitrage-free markets
 - European exercise
 - Pricing is under the risk-neutral measure
 
@@ -541,7 +541,7 @@ remove it.
 continuously compounded rate. It is used for every maturity. 
 
 **Numerical.**
-- Monte Carlo error decreases only as 1/√N. Results from a single seed carry sampling noise (section 4.4).
+- Monte Carlo error decreases only as 1/√N. Results from a single seed carry sampling noise (Section 4.4).
 - Asian and barrier prices are returned without standard errors. 
 - Barrier options are down-barrier only, with no rebate. Monitoring is discrete, which biases 
 knock-out prices upward and knock-in prices downward. 
